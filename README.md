@@ -49,21 +49,21 @@ Instructors could disable hints, allow only the test input, or allow an accompan
 
 ## Getting started
 
-**Current status** · The Maven build is ready to validate. Both Java modules are empty, so there is no application to start yet.
+**Current status** · The [MCP demo](mcp-server/README.md) reads a synthetic exercise, student code and visible feedback without a BIT login. Hint generation is still planned.
 
-| Module | Planned responsibility |
+| Module | Responsibility |
 |:---|:---|
-| [`agent-service`](agent-service/pom.xml) | Coordinate the tutor, choose a language model and enforce the instructor's hint policy. |
-| [`mcp-server`](mcp-server/pom.xml) | Provide read-only access to permitted course context through the Model Context Protocol (MCP). |
+| [`agent-service`](agent-service/pom.xml) | Read course context through the MCP client. Tutor orchestration and hint policy are planned. |
+| [`mcp-server`](mcp-server/README.md) | Provide read-only access to permitted course context through the Model Context Protocol (MCP). |
 
 From the repository root, use **JDK 21** and the included [Maven Wrapper](.mvn/wrapper/maven-wrapper.properties). The first run may need internet access to download Maven.
 
 ```sh
 ./mvnw -v
-./mvnw validate
+./mvnw verify
 ```
 
-In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. A successful validation lists `LAIB`, `agent-service` and `mcp-server` in the reactor summary and ends with `BUILD SUCCESS`.
+In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. The tests start a local MCP server. The [PostgreSQL test](mcp-server/README.md#postgresql) runs when a test database is configured.
 
 ## Roadmap
 
