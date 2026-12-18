@@ -14,13 +14,13 @@
         <relativePath/>
     </parent>
 
-    <groupId>dev.laib</groupId>
-    <artifactId>laib-parent</artifactId>
+    <groupId>dev.wuxin</groupId>
+    <artifactId>wuxin-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>LAIB</name>
-    <description>Lexue AI Bridge</description>
+    <name>wuxin</name>
+    <description>Wuxin 五芯 — A research prototype for verified hints in C programming</description>
 
     <modules>
         <module>agent-service</module>

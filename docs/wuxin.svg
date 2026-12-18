@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title description">
+  <title id="title">Wuxin 五芯</title>
+  <desc id="description">Five stars above a mountain lake at dusk. Five cores. Five hearts. Five innovations.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1280" height="360" rx="20"/></clipPath>
+    <radialGradient id="sky" cx="76%" cy="66%" r="66%">
+      <stop stop-color="#f8d898"/>
+      <stop offset=".23" stop-color="#79b5a2"/>
+      <stop offset=".56" stop-color="#225963"/>
+      <stop offset="1" stop-color="#0b2836"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffe2a6"/>
+      <stop offset="1" stop-color="#f67851"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#8abfac"/>
+      <stop offset="1" stop-color="#1f5260"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop offset="0" stop-color="#0b2836"/>
+      <stop offset="1" stop-color="#0b2836" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-2-8-12 2 9-9-6 1 8-9-5 1 6-9-3 1 5-15 4 14-2-1 6 10-5-1 7 9-6-2 9 10L2-8 1 0z"/>
+    <path id="star" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#ffe2a5"/>
+    <path id="bird" d="M0 0Q7 0 10 5 13-2 22-4 14 0 10 8 5 2 0 0"/>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="360" fill="url(#sky)"/>
+    <g fill="none" stroke="#f8e4b6">
+      <circle cx="976" cy="168" r="141" opacity=".22"/>
+      <circle cx="976" cy="168" r="180" opacity=".19" stroke-dasharray="2 7"/>
+    </g>
+    <circle cx="976" cy="168" r="85" fill="url(#sun)"/>
+    <g fill="#ffefc6" opacity=".56">
+      <path d="M778 162l98-2 72 2-81 2zM1042 131l97-3 41 2-86 2zM1000 183l125-4 56 3-149 2z"/>
+      <path d="M859 191l71-1 40 1-68 1zM1082 121l59-1 18 1z"/>
+    </g>
+
+    <!-- Five points, one constellation. -->
+    <path d="M614 98l54-42 56 27 61-46 72 31" fill="none" stroke="#ffe2a5" stroke-width="1.2" opacity=".43"/>
+    <use xlink:href="#star" transform="translate(614 98) scale(.8)"/>
+    <use xlink:href="#star" transform="translate(668 56) scale(1.05)"/>
+    <use xlink:href="#star" transform="translate(724 83) scale(.75)"/>
+    <use xlink:href="#star" transform="translate(785 37) scale(1.2)"/>
+    <use xlink:href="#star" transform="translate(857 68) scale(.85)"/>
+    <g fill="#f3e7c7" opacity=".66">
+      <circle cx="477" cy="38" r="1.3"/><circle cx="628" cy="128" r="1.4"/>
+      <circle cx="738" cy="29" r="1"/><circle cx="885" cy="109" r="1.6"/>
+      <circle cx="1109" cy="62" r="1.6"/><circle cx="1221" cy="31" r="1.1"/>
+      <circle cx="1176" cy="87" r="1.2"/><circle cx="540" cy="58" r="1"/>
+    </g>
+    <g fill="#173f46">
+      <use xlink:href="#bird" transform="translate(830 124) scale(.72)"/>
+      <use xlink:href="#bird" transform="translate(858 135) scale(.54)"/>
+      <use xlink:href="#bird" transform="translate(872 121) scale(.4)"/>
+    </g>
+
+    <!-- Ridges fall away toward the water. -->
+    <path fill="#61968b" d="M590 247l140-58 52 21 32-6 37-19 38 14 27-9 13-9 16 6 22 17 20 8 22-6 45-36 17 1 37-24 73 60 99-2v64H590z"/>
+    <path fill="#407a78" d="M508 250l113-27 21-14 40-12 17-17 42-15 24-19 17 5 38 40 16 9 17 13 34-8 31 16 19 2 16 11 23 3 19-9 10-12 44-14 43-34 25-6 32-36 14 4 34 44 14 5 49-9v98H508z"/>
+    <path fill="#275f67" d="M479 257l153-42 70-18 29 5 36-16 21 17 22 7 10 11 17 1 17 13 36 2 23 11 56 7 66-17 36-28 15-1 36-25 16-21 25-14 35-45 19-9 36 26 27 5v155H479z"/>
+    <path fill="#20505a" d="M940 259l86-15 24-10 33-4 12-10 18-3 13-12 9 2 28-29 17-3 24-33 9-23 35-39 32-12v203z"/>
+    <path fill="#a5cead" opacity=".42" d="M764 148l17 5 27 31-23-18-9 1-2-10zM1199 104l18-9-9 16-10 2-18 21zM1083 176l24-27 9 9-14-2z"/>
+    <path fill="url(#lake)" d="M490 252h790v108H490z"/>
+    <path fill="#ffe3a2" d="M946 252h70l-22 3 12 3-62 1 38-3zM951 263h68l-32 2-45 1zM939 271l46-2 19 2-31 2zM963 277h27l-5 2h-31zM928 284l39-2 25 1-28 2zM967 289h47l-14 2zM942 297l37-2 8 1-15 2zM967 304h24l-15 2zM945 312l38-1-15 2zM980 320h22l-16 2z"/>
+    <g fill="none" stroke="#cde3c3" opacity=".6">
+      <path d="M827 261h99m92 3h83m-46 9h118m-301 2h53m-23 15h40m72-10h30m-21 20h57m-215 9h59m-111-6h21m-5 23h86m20 6h64"/>
+    </g>
+    <path fill="#153e4c" d="M495 240l88-84 50 21 19-5 38 41 13-3 24 16 14-3 22 11 42 13 27 1 36 11 42 3-28 5-84 4-24 10-89 16-190-6z"/>
+    <path fill="#123946" d="M1016 272l76-15 41-29 25-3 36-31 16-5 31-32 39-12v134l-119-4-55 1z"/>
+    <path fill="#0b2836" d="M0 195l375 11 109-15 55 18 48 32 42 9 61 19 58 34 48 9 74 19 60 29H0zM1280 212l-42 7-25 27-44 19-15 18-52 15-24 12-22 1-52 21-48 28h324z"/>
+    <g fill="#0b2836">
+      <use xlink:href="#pine" transform="translate(591 249) scale(.8)"/>
+      <use xlink:href="#pine" transform="translate(610 251) scale(1.4)"/>
+      <use xlink:href="#pine" transform="translate(628 256) scale(.95)"/>
+      <use xlink:href="#pine" transform="translate(651 269) scale(1.1)"/>
+      <use xlink:href="#pine" transform="translate(700 287) scale(.8)"/>
+      <use xlink:href="#pine" transform="translate(716 295) scale(1.2)"/>
+      <use xlink:href="#pine" transform="translate(738 301) scale(.82)"/>
+      <use xlink:href="#pine" transform="translate(770 315) scale(.6)"/>
+      <use xlink:href="#pine" transform="translate(1109 306) scale(.7)"/>
+      <use xlink:href="#pine" transform="translate(1130 300) scale(1.4)"/>
+      <use xlink:href="#pine" transform="translate(1152 294) scale(.95)"/>
+      <use xlink:href="#pine" transform="translate(1181 279) scale(1.5)"/>
+      <use xlink:href="#pine" transform="translate(1206 268) scale(1.2)"/>
+      <use xlink:href="#pine" transform="translate(1232 249) scale(1.5)"/>
+      <use xlink:href="#pine" transform="translate(1261 245) scale(2.2)"/>
+    </g>
+    <path fill="url(#shade)" d="M378 0h290v360H378z"/>
+
+    <!-- Lowercase wordmark and a hand-lettered seal for 五芯. -->
+    <g transform="translate(76 110)" fill="none" stroke="#fff5db" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 17l23 69 25-64 25 64 23-69"/>
+      <path d="M120 17v39q0 31 29 31 32 0 32-32V17m0 37v32"/>
+      <path d="M209 17l56 69m0-69-56 69M294 17v69"/>
+      <path d="M328 86V17m0 31q0-32 32-32 30 0 30 31v39"/>
+      <circle cx="294" cy="-12" r="9" stroke="none" fill="#ff9779"/>
+    </g>
+    <g transform="translate(502 89)">
+      <rect width="60" height="116" rx="9" fill="#cc513e"/>
+      <rect x="4" y="4" width="52" height="108" rx="6" fill="none" stroke="#ffe2b7" stroke-width="1.5"/>
+      <g fill="none" stroke="#fff1d2" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 16h32M27 16l-5 34M15 30h25l-1 20M11 50h38"/>
+        <path d="M11 70h38M22 64v13m16-13v13M15 85l-4 12m10-15v12q0 6 8 6h7q5 0 5-8M29 81l5 7m10-4 5 10"/>
+      </g>
+    </g>
+    <text x="69" y="258" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#eedab1">Five cores. Five hearts. Five innovations.</text>
+  </g>
+</svg>
