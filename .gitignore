@@ -1,0 +1,32 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code local configuration
+.vscode/
+
+# macOS
+.DS_Store
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# C / CMake
+cmake-build-*/
+*.o
+*.out
+
+# Python
+__pycache__/
+.venv/
+
+# Frontend
+node_modules/
