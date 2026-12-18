@@ -1,4 +1,4 @@
-# Course context over MCP
+# Wuxin 五芯 · Course context over MCP
 
 The prototype runs Spring Boot 4.2.1 and Spring AI 2.1.1 over STDIO. A trusted host starts one process for **one hint request** with a fixed student and task. The demo uses synthetic data. Login, hint generation, policy enforcement before display and live Lexue integration are future work. Live access requires university approval and an agreed field mapping.
 
@@ -17,7 +17,7 @@ Run from the repository root with JDK 21. The build produces a normal module JAR
 ```sh
 ./mvnw clean verify
 JAR=mcp-server/target/mcp-server-0.1.0-SNAPSHOT-exec.jar
-LAIB_SOURCE=demo LAIB_STUDENT_ID=demo-a LAIB_TASK_ID=array-max \
+WUXIN_SOURCE=demo WUXIN_STUDENT_ID=demo-a WUXIN_TASK_ID=array-max \
   java -jar "$JAR"
 ```
 
@@ -25,12 +25,12 @@ The server waits for JSON-RPC on stdin. Stdout is reserved for MCP. Close stdin 
 
 ## Agent integration
 
-The future tutor can depend on [CourseContext](../agent-service/src/main/java/dev/laib/agent/course/CourseContext.java) alone. The backend owns the client. Inject `CourseClientFactory`, supply trusted absolute paths and derive both IDs from the authenticated session. Never accept scope, commands, environment variables or database settings from a model or browser.
+The future tutor can depend on [CourseContext](../agent-service/src/main/java/dev/wuxin/agent/course/CourseContext.java) alone. The backend owns the client. Inject `CourseClientFactory`, supply trusted absolute paths and derive both IDs from the authenticated session. Never accept scope, commands, environment variables or database settings from a model or browser.
 
 ```java
 var server = ServerParameters.builder(javaPath)
         .args("-jar", serverJarPath)
-        .env(Map.of("LAIB_SOURCE", "demo", "LAIB_STUDENT_ID", studentId, "LAIB_TASK_ID", taskId))
+        .env(Map.of("WUXIN_SOURCE", "demo", "WUXIN_STUDENT_ID", studentId, "WUXIN_TASK_ID", taskId))
         .build();
 try (var client = courseClientFactory.open(server)) {
     CourseContext course = client;
@@ -56,7 +56,7 @@ A denied lookup raises `CourseAccessDeniedException`. Database errors remain Spr
 
 ## PostgreSQL
 
-Use a dedicated PostgreSQL database and keep credentials outside the repository. Set `LAIB_DB_URL` to a PostgreSQL JDBC URL such as `jdbc:postgresql://localhost:5432/laib`. Set `LAIB_DB_USER` and `LAIB_DB_PASSWORD` for a migration role with permission to create tables and indexes. Run the separate migration command with the JAR built above.
+Use a dedicated PostgreSQL database and keep credentials outside the repository. Set `WUXIN_DB_URL` to a PostgreSQL JDBC URL such as `jdbc:postgresql://localhost:5432/wuxin`. Set `WUXIN_DB_USER` and `WUXIN_DB_PASSWORD` for a migration role with permission to create tables and indexes. Run the separate migration command with the JAR built above.
 
 ```sh
 java -jar "$JAR" --migrate
@@ -64,14 +64,14 @@ java -jar "$JAR" --migrate
 
 [Liquibase](src/main/resources/db/course.sql) creates empty tables and records the changeset. A trusted importer can populate them separately. Use globally unique task keys and pseudonymous student keys. Enable `course_task.hints_enabled` and grant `task_access.allowed` explicitly. Store only student-visible feedback. Leave `visible_verdict` null and diagnostics empty while grading is pending. Revoke a grant by setting `allowed=false` to preserve history.
 
-For runtime, use a **separate role** with schema usage and only SELECT on `course_task`, `task_access` and `student_attempt`. Supply its credentials through the three database variables in the server environment, along with `LAIB_SOURCE=postgres`, `LAIB_STUDENT_ID` and `LAIB_TASK_ID`. Keep migration credentials out of that environment. Start the same JAR without `--migrate`. Runtime connections use PostgreSQL read-only mode without a connection pool.
+For runtime, use a **separate role** with schema usage and only SELECT on `course_task`, `task_access` and `student_attempt`. Supply its credentials through the three database variables in the server environment, along with `WUXIN_SOURCE=postgres`, `WUXIN_STUDENT_ID` and `WUXIN_TASK_ID`. Keep migration credentials out of that environment. Start the same JAR without `--migrate`. Runtime connections use PostgreSQL read-only mode without a connection pool.
 
 ## Testing
 
 From the repository root, run `./mvnw -v` and `./mvnw clean verify`. The default suite uses synthetic data and starts local STDIO processes. It skips PostgreSQL tests unless one of the following options is configured.
 
-- **Disposable PostgreSQL database** — Set `LAIB_TEST_DB_URL` to a PostgreSQL JDBC URL and provide `LAIB_TEST_DB_USER` and `LAIB_TEST_DB_PASSWORD`. Run `./mvnw clean verify`. Use a database reserved for testing with permission to create and drop schemas. Never point these settings at personal or production data.
-- **Testcontainers** — With Docker running and `LAIB_TEST_DB_URL` unset, run `./mvnw clean verify -Dlaib.testcontainers=true` to launch a temporary PostgreSQL 17 container. An explicit test URL takes precedence.
+- **Disposable PostgreSQL database** — Set `WUXIN_TEST_DB_URL` to a PostgreSQL JDBC URL and provide `WUXIN_TEST_DB_USER` and `WUXIN_TEST_DB_PASSWORD`. Run `./mvnw clean verify`. Use a database reserved for testing with permission to create and drop schemas. Never point these settings at personal or production data.
+- **Testcontainers** — With Docker running and `WUXIN_TEST_DB_URL` unset, run `./mvnw clean verify -Dwuxin.testcontainers=true` to launch a temporary PostgreSQL 17 container. An explicit test URL takes precedence.
 
 Each database test creates a unique schema, applies Liquibase and drops that schema afterward. The suite checks migration replay, scope isolation, revocation, pending feedback, missing attempts, concurrent reads and submissions arriving between calls.
 
@@ -79,11 +79,11 @@ Each database test creates a unique schema, applies Liquibase and drops that sch
 
 | Package | Responsibility |
 |---|---|
-| `dev.laib.mcp` | `CourseServer` starts the process, selects the provider or dispatches migrations. |
-| `dev.laib.mcp.config` | `CourseDatabase` configures PostgreSQL and Liquibase. |
-| `dev.laib.mcp.model`, `.provider`, `.exception` | Scope, records, provider contract, demo and PostgreSQL adapters, access failure. |
-| `dev.laib.mcp.tool` | `CourseTools` registers tools, checks arguments, serializes results and translates errors. |
-| `dev.laib.agent.course`, `.course.model` | Transport-independent interface and agent records. |
-| `dev.laib.agent.mcp`, `.exception` | Client factory, protocol adapter and integration failures. |
+| `dev.wuxin.mcp` | `CourseServer` starts the process, selects the provider or dispatches migrations. |
+| `dev.wuxin.mcp.config` | `CourseDatabase` configures PostgreSQL and Liquibase. |
+| `dev.wuxin.mcp.model`, `.provider`, `.exception` | Scope, records, provider contract, demo and PostgreSQL adapters, access failure. |
+| `dev.wuxin.mcp.tool` | `CourseTools` registers tools, checks arguments, serializes results and translates errors. |
+| `dev.wuxin.agent.course`, `.course.model` | Transport-independent interface and agent records. |
+| `dev.wuxin.agent.mcp`, `.exception` | Client factory, protocol adapter and integration failures. |
 
 One JVM per hint adds startup and memory costs. Concurrent hints can also open separate database connections. Measure these costs before scaling. A future evaluation of shared Streamable HTTP would need explicit, isolated request state and trusted identity propagation.
