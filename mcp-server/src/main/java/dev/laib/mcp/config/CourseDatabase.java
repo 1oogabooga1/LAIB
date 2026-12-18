@@ -1,12 +1,27 @@
-package dev.laib.mcp;
+package dev.laib.mcp.config;
 
+import liquibase.exception.LiquibaseException;
 import liquibase.integration.spring.SpringLiquibase;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import javax.sql.DataSource;
 
-final class CourseDatabase {
-    static PGSimpleDataSource fromEnvironment() {
+/** Separate the read-only server connection settings from the migration command. */
+public final class CourseDatabase {
+    private CourseDatabase() {}
+
+    public static JdbcClient readOnlyClient() {
+        var db = fromEnvironment();
+        db.setReadOnly(true);
+        return JdbcClient.create(db);
+    }
+
+    public static void migrate() throws LiquibaseException {
+        migrate(fromEnvironment());
+    }
+
+    private static PGSimpleDataSource fromEnvironment() {
         var db = new PGSimpleDataSource();
         String url = System.getenv("LAIB_DB_URL");
         if (url == null || !url.startsWith("jdbc:postgresql:")) {
@@ -22,7 +37,7 @@ final class CourseDatabase {
     }
 
     /** Run separately with a migration role. The MCP process needs only SELECT. */
-    static void migrate(DataSource db) throws Exception {
+    public static void migrate(DataSource db) throws LiquibaseException {
         var migration = new SpringLiquibase();
         migration.setDataSource(db);
         migration.setChangeLog("classpath:db/course.sql");

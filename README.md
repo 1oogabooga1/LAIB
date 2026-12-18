@@ -53,17 +53,19 @@ Instructors could disable hints, allow only the test input, or allow an accompan
 
 | Module | Responsibility |
 |:---|:---|
-| [`agent-service`](agent-service/pom.xml) | Read course context through the MCP client. Tutor orchestration and hint policy are planned. |
+| [`agent-service`](agent-service/pom.xml) | Expose [CourseContext](agent-service/src/main/java/dev/laib/agent/course/CourseContext.java) through a request-scoped MCP adapter. Tutor orchestration and hint policy are planned. |
 | [`mcp-server`](mcp-server/README.md) | Provide read-only access to permitted course context through the Model Context Protocol (MCP). |
 
 From the repository root, use **JDK 21** and the included [Maven Wrapper](.mvn/wrapper/maven-wrapper.properties). The first run may need internet access to download Maven.
 
 ```sh
 ./mvnw -v
-./mvnw verify
+./mvnw clean verify
 ```
 
-In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. The tests start a local MCP server. The [PostgreSQL test](mcp-server/README.md#postgresql) accepts a test database or an opt-in Testcontainers run.
+In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. The tests start local MCP processes. The [PostgreSQL tests](mcp-server/README.md#testing) require a disposable database or an opt-in Testcontainers run.
+
+Open a fresh [course client](mcp-server/README.md#agent-integration) for each hint, even for the same student and exercise. The first code or feedback read selects one submission for that request. Each read checks access again. The demo has no login, hint generator or live Lexue connection.
 
 ## Roadmap
 

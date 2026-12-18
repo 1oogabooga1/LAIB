@@ -1,6 +1,8 @@
 package dev.laib.agent.mcp;
 
+import dev.laib.agent.exception.CourseContextUnavailableException;
 import io.modelcontextprotocol.client.McpClient;
+import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.json.McpJsonDefaults;
@@ -9,7 +11,10 @@ import org.springframework.ai.mcp.client.common.autoconfigure.configurer.McpSync
 import org.springframework.ai.mcp.client.common.autoconfigure.properties.McpClientCommonProperties;
 import org.springframework.stereotype.Component;
 
-/** Share Spring AI configuration across sessions without sharing student-bound transports. */
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Shares Spring AI configuration only. Each open creates a separate server process. */
 @Component
 public final class CourseClientFactory {
     private final McpSyncClientConfigurer configurer;
@@ -20,8 +25,23 @@ public final class CourseClientFactory {
         this.properties = properties;
     }
 
-    /** The trusted backend supplies the server command and student/task environment. */
+    /**
+     * The trusted backend supplies the command and scope. Use try-with-resources
+     * for exactly one hint request, even when the next hint is for the same task.
+     */
     public McpClientAdapter open(ServerParameters server) {
+        // The SDK can report a failed process launch as an initialization timeout.
+        // Leave bare command names to the operating system's PATH lookup.
+        String command = server.getCommand();
+        Path executable = Path.of(command);
+        if (command.isBlank() || (executable.isAbsolute()
+                && (!Files.isRegularFile(executable) || !Files.isExecutable(executable)))) {
+            throw new IllegalArgumentException("Invalid course server executable");
+        }
+        var timeout = properties.getRequestTimeout();
+        if (timeout == null || !timeout.isPositive()) {
+            throw new IllegalArgumentException("A positive MCP timeout is required");
+        }
         var transport = new StdioClientTransport(server, McpJsonDefaults.getMapper()) {
             @Override
             protected ProcessBuilder getProcessBuilder() {
@@ -31,16 +51,26 @@ public final class CourseClientFactory {
                 return process;
             }
         };
-        var spec = McpClient.sync(transport)
-                .clientInfo(Implementation.builder(properties.getName(), properties.getVersion()).build())
-                .requestTimeout(properties.getRequestTimeout());
-        var client = configurer.configure("laib-course", spec).build();
+
+        McpSyncClient client;
+        try {
+            var spec = McpClient.sync(transport)
+                    .clientInfo(Implementation.builder(properties.getName(), properties.getVersion()).build())
+                    .initializationTimeout(timeout)
+                    .requestTimeout(timeout);
+            client = configurer.configure("laib-course", spec).build();
+        } catch (RuntimeException failure) {
+            transport.close();
+            throw failure;
+        }
+
+        var adapter = new McpClientAdapter(client);
         try {
             client.initialize();
-            return new McpClientAdapter(client);
-        } catch (RuntimeException e) {
-            client.close();
-            throw e;
+            return adapter;
+        } catch (RuntimeException failure) {
+            adapter.close();
+            throw new CourseContextUnavailableException(failure);
         }
     }
 }
