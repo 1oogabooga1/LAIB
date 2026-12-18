@@ -2,21 +2,40 @@ package dev.laib.mcp;
 
 import dev.laib.mcp.CourseContextProvider.Scope;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-@EnabledIfEnvironmentVariable(named = "LAIB_TEST_DB_URL", matches = "jdbc:postgresql:.+")
 class PostgresCourseAdapterTest {
     @Test
     void checksAccessOnEveryReadAndKeepsFeedbackWithTheLatestAttempt() throws Exception {
         var db = new PGSimpleDataSource();
-        db.setURL(System.getenv("LAIB_TEST_DB_URL"));
-        db.setUser(System.getenv("LAIB_TEST_DB_USER"));
-        db.setPassword(System.getenv("LAIB_TEST_DB_PASSWORD"));
+        String url = System.getenv("LAIB_TEST_DB_URL");
+        if (url != null && !url.isBlank()) {
+            db.setURL(url);
+            db.setUser(System.getenv("LAIB_TEST_DB_USER"));
+            db.setPassword(System.getenv("LAIB_TEST_DB_PASSWORD"));
+            verifyAccess(db);
+            return;
+        }
+
+        assumeTrue(Boolean.getBoolean("laib.testcontainers"),
+                "Set LAIB_TEST_DB_URL or run with -Dlaib.testcontainers=true");
+        try (var postgres = new PostgreSQLContainer("postgres:17-alpine")) {
+            postgres.start();
+            db.setURL(postgres.getJdbcUrl());
+            db.setUser(postgres.getUsername());
+            db.setPassword(postgres.getPassword());
+            verifyAccess(db);
+        }
+    }
+
+    private static void verifyAccess(PGSimpleDataSource db) throws Exception {
         String schema = "laib_test_" + UUID.randomUUID().toString().replace("-", "");
         try (var connection = db.getConnection(); var sql = connection.createStatement()) {
             sql.execute("CREATE SCHEMA " + schema);
@@ -38,21 +57,24 @@ class PostgresCourseAdapterTest {
                                ('a', 'min', 'different task', '2026-01-02', 'OK', ''),
                                ('b', 'max', 'different student', '2026-01-03', 'OK', 'private')
                         """);
-                var a = new PostgresCourseAdapter(db, new Scope("a", "max"));
+                db.setReadOnlyMode("always");
+                db.setReadOnly(true);
+                var jdbc = JdbcClient.create(db);
+                var a = new PostgresCourseAdapter(jdbc, new Scope("a", "max"));
                 assertEquals("Find maximum", a.currentTask().statement());
                 assertEquals("new", a.myAttempt().orElseThrow().code());
                 assertTrue(a.visibleFeedback().isEmpty());
 
                 sql.execute("UPDATE student_attempt SET visible_verdict='OK', visible_diagnostics='passed' WHERE code='new'");
                 assertEquals(new CourseContextProvider.Feedback("OK", "passed"), a.visibleFeedback().orElseThrow());
-                var c = new PostgresCourseAdapter(db, new Scope("c", "max"));
+                var c = new PostgresCourseAdapter(jdbc, new Scope("c", "max"));
                 assertTrue(c.myAttempt().isEmpty());
                 assertTrue(c.visibleFeedback().isEmpty());
-                assertDenied(new PostgresCourseAdapter(db, new Scope("b", "min")));
+                assertDenied(new PostgresCourseAdapter(jdbc, new Scope("b", "min")));
 
                 sql.execute("UPDATE task_access SET allowed=false WHERE student_id='a'");
                 assertDenied(a);
-                assertEquals("different student", new PostgresCourseAdapter(db, new Scope("b", "max"))
+                assertEquals("different student", new PostgresCourseAdapter(jdbc, new Scope("b", "max"))
                         .myAttempt().orElseThrow().code());
                 sql.execute("UPDATE course_task SET hints_enabled=false WHERE task_id='max'");
                 assertDenied(c);

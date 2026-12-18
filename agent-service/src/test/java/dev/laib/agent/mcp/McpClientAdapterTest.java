@@ -2,7 +2,10 @@ package dev.laib.agent.mcp;
 
 import dev.laib.mcp.CourseServer;
 import io.modelcontextprotocol.client.transport.ServerParameters;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.mcp.client.common.autoconfigure.McpClientAutoConfiguration;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -10,10 +13,18 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class McpClientAdapterTest {
+    private static final AnnotationConfigApplicationContext CONTEXT =
+            new AnnotationConfigApplicationContext(McpClientAutoConfiguration.class, CourseClientFactory.class);
+
+    @AfterAll
+    static void closeContext() {
+        CONTEXT.close();
+    }
+
     private static McpClientAdapter open(String student, String task) {
         var java = Path.of(System.getProperty("java.home"), "bin", "java");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-        return new McpClientAdapter(ServerParameters.builder(java.toString())
+        return CONTEXT.getBean(CourseClientFactory.class).open(ServerParameters.builder(java.toString())
                 .args("-cp", classpath, CourseServer.class.getName())
                 .env(Map.of("LAIB_SOURCE", "demo", "LAIB_STUDENT_ID", student, "LAIB_TASK_ID", task))
                 .build());

@@ -1,32 +1,32 @@
 package dev.laib.mcp;
 
-import javax.sql.DataSource;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
 import java.util.Optional;
 
-record PostgresCourseAdapter(DataSource db, CourseContextProvider.Scope scope) implements CourseContextProvider {
+record PostgresCourseAdapter(JdbcClient jdbc, CourseContextProvider.Scope scope) implements CourseContextProvider {
     // Each read checks the grant and the instructor's current setting in the same statement.
     private static final String AUTHORIZED = """
             FROM course_task t
             JOIN task_access g ON g.task_id = t.task_id
-            WHERE g.student_id = ? AND t.task_id = ? AND g.allowed AND t.hints_enabled
+            WHERE g.student_id = :student AND t.task_id = :task AND g.allowed AND t.hints_enabled
             """;
 
     @Override
-    public Task currentTask() throws SQLException {
+    public Task currentTask() {
         return query("SELECT t.statement, t.topic " + AUTHORIZED,
-                row -> new Task(row.getString("statement"), row.getString("topic")));
+                (row, index) -> new Task(row.getString("statement"), row.getString("topic")));
     }
 
     @Override
-    public Optional<Attempt> myAttempt() throws SQLException {
-        return query(latest("code"), row -> Optional.ofNullable(row.getString("code")).map(Attempt::new));
+    public Optional<Attempt> myAttempt() {
+        return query(latest("code"), (row, index) -> Optional.ofNullable(row.getString("code")).map(Attempt::new));
     }
 
     @Override
-    public Optional<Feedback> visibleFeedback() throws SQLException {
-        return query(latest("visible_verdict, visible_diagnostics"), row -> {
+    public Optional<Feedback> visibleFeedback() {
+        return query(latest("visible_verdict, visible_diagnostics"), (row, index) -> {
             String verdict = row.getString("visible_verdict");
             return verdict == null ? Optional.empty()
                     : Optional.of(new Feedback(verdict, row.getString("visible_diagnostics")));
@@ -46,24 +46,12 @@ record PostgresCourseAdapter(DataSource db, CourseContextProvider.Scope scope) i
                 """.formatted(AUTHORIZED, columns);
     }
 
-    @FunctionalInterface
-    private interface RowMapper<T> {
-        T read(ResultSet row) throws SQLException;
-    }
-
-    private <T> T query(String sql, RowMapper<T> mapper) throws SQLException {
-        try (var connection = db.getConnection()) {
-            connection.setReadOnly(true);
-            try (var statement = connection.prepareStatement(sql)) {
-                statement.setString(1, scope.studentId());
-                statement.setString(2, scope.taskId());
-                try (var row = statement.executeQuery()) {
-                    if (!row.next()) {
-                        throw new SecurityException();
-                    }
-                    return mapper.read(row);
-                }
-            }
-        }
+    private <T> T query(String sql, RowMapper<T> mapper) {
+        return jdbc.sql(sql)
+                .param("student", scope.studentId())
+                .param("task", scope.taskId())
+                .query(mapper)
+                .optional()
+                .orElseThrow(SecurityException::new);
     }
 }

@@ -4,6 +4,7 @@ import dev.laib.mcp.CourseContextProvider.Scope;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import org.junit.jupiter.api.Test;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 import java.sql.SQLException;
 import java.util.Map;
@@ -48,7 +49,7 @@ class CourseServerTest {
                 throw new SQLException("private database details");
             }
         };
-        var course = new PostgresCourseAdapter(unavailable, new Scope("demo-a", "array-max"));
+        var course = new PostgresCourseAdapter(JdbcClient.create(unavailable), new Scope("demo-a", "array-max"));
         for (var spec : CourseServer.tools(course)) {
             var result = spec.callHandler().apply(null, CallToolRequest.builder(spec.tool().name()).build());
             assertTrue(result.isError());

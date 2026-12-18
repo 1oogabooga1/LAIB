@@ -1,15 +1,11 @@
 package dev.laib.mcp;
 
-import liquibase.Contexts;
-import liquibase.LabelExpression;
-import liquibase.Liquibase;
-import liquibase.database.jvm.JdbcConnection;
-import liquibase.resource.ClassLoaderResourceAccessor;
+import liquibase.integration.spring.SpringLiquibase;
 import org.postgresql.ds.PGSimpleDataSource;
 
 import javax.sql.DataSource;
 
-public final class CourseDatabase {
+final class CourseDatabase {
     static PGSimpleDataSource fromEnvironment() {
         var db = new PGSimpleDataSource();
         String url = System.getenv("LAIB_DB_URL");
@@ -26,15 +22,10 @@ public final class CourseDatabase {
     }
 
     /** Run separately with a migration role. The MCP process needs only SELECT. */
-    public static void main(String[] args) throws Exception {
-        migrate(fromEnvironment());
-    }
-
     static void migrate(DataSource db) throws Exception {
-        try (var connection = db.getConnection();
-             var resources = new ClassLoaderResourceAccessor();
-             var liquibase = new Liquibase("db/course.sql", resources, new JdbcConnection(connection))) {
-            liquibase.update(new Contexts(), new LabelExpression());
-        }
+        var migration = new SpringLiquibase();
+        migration.setDataSource(db);
+        migration.setChangeLog("classpath:db/course.sql");
+        migration.afterPropertiesSet();
     }
 }

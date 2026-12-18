@@ -49,7 +49,7 @@ Instructors could disable hints, allow only the test input, or allow an accompan
 
 ## Getting started
 
-**Current status** · The [MCP demo](mcp-server/README.md) reads a synthetic exercise, student code and visible feedback without a BIT login. Hint generation is still planned.
+**Current status** · The [Spring Boot and Spring AI demo](mcp-server/README.md) reads a synthetic exercise, student code and visible feedback without a BIT login. Hint generation is still planned.
 
 | Module | Responsibility |
 |:---|:---|
@@ -63,7 +63,7 @@ From the repository root, use **JDK 21** and the included [Maven Wrapper](.mvn/w
 ./mvnw verify
 ```
 
-In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. The tests start a local MCP server. The [PostgreSQL test](mcp-server/README.md#postgresql) runs when a test database is configured.
+In PowerShell, use `.\mvnw.cmd` in place of `./mvnw`. The tests start a local MCP server. The [PostgreSQL test](mcp-server/README.md#postgresql) accepts a test database or an opt-in Testcontainers run.
 
 ## Roadmap
 

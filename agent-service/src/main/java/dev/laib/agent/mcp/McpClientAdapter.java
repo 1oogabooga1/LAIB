@@ -1,13 +1,9 @@
 package dev.laib.agent.mcp;
 
-import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
-import io.modelcontextprotocol.client.transport.ServerParameters;
-import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
@@ -19,24 +15,8 @@ public final class McpClientAdapter implements AutoCloseable {
 
     private final McpSyncClient client;
 
-    /** Only the backend may construct the executable, arguments and session environment. */
-    public McpClientAdapter(ServerParameters server) {
-        var transport = new StdioClientTransport(server, McpJsonDefaults.getMapper()) {
-            @Override
-            protected ProcessBuilder getProcessBuilder() {
-                // Inherit only the SDK's basic OS variables and the supplied server configuration.
-                var process = new ProcessBuilder();
-                process.environment().clear();
-                return process;
-            }
-        };
-        client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(15)).build();
-        try {
-            client.initialize();
-        } catch (RuntimeException e) {
-            client.close();
-            throw e;
-        }
+    McpClientAdapter(McpSyncClient client) {
+        this.client = client;
     }
 
     public Task currentTask() {

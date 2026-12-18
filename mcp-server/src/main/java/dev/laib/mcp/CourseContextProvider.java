@@ -1,6 +1,5 @@
 package dev.laib.mcp;
 
-import java.sql.SQLException;
 import java.util.Optional;
 
 /** A single student and exercise, selected by the trusted host before MCP starts. */
@@ -17,10 +16,10 @@ interface CourseContextProvider {
     record Attempt(String code) {}
     record Feedback(String verdict, String diagnostics) {}
 
-    Task currentTask() throws SQLException;
+    Task currentTask();
 
     /** Empty means authorized, but no attempt yet. Denied access must fail separately. */
-    Optional<Attempt> myAttempt() throws SQLException;
+    Optional<Attempt> myAttempt();
 
-    Optional<Feedback> visibleFeedback() throws SQLException;
+    Optional<Feedback> visibleFeedback();
 }
