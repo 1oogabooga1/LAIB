@@ -91,12 +91,10 @@ Open a fresh [course client](mcp-server/README.md#agent-integration) for each hi
 
 We each lead one part of Wuxin and share responsibility for the experiment.
 
-<!-- Fill the five empty Name cells with names or GitHub profile links. -->
-
-| Core | &emsp;Name&emsp; | Role | Research question |
+| Core | Name | Role | Research question |
 |:---:|:---|:---|:---|
-| 一 | DMITRII DOBRYDIN | **Tech Lead & Backend Integration** | How can the tutor respect an instructor's hint policy at every step? |
-| 二 | NIHAT  | **Model Integration** | Can a model find a single input that distinguishes two bugs with the same score? |
-| 三 | KAMRAN ABDULLAEV | **MCP & Course Data** | How little course information does the tutor need to give a useful hint? |
-| 四 | AIDANA | **C Verification** | How can we check that a proposed input really exposes the bug before a learner sees it? |
-| 五 | ARDAK SHAKMANOVA | **Frontend & End-to-End Testing** | When does a short guiding question help more than a test input alone? |
+| 一 | Dmitrii Dobrydin<br>[@1oogabooga1](https://github.com/1oogabooga1) | **Tech Lead & Backend Integration** | How can the tutor respect an instructor's hint policy at every step? |
+| 二 | Nihat Mursalli<br>[@NihatMursalli](https://github.com/NihatMursalli) | **Model Integration** | Can a model find a single input that distinguishes two bugs with the same score? |
+| 三 | Kamran Abdullayev<br>[@Voryalis](https://github.com/Voryalis) | **MCP & Course Data** | How little course information does the tutor need to give a useful hint? |
+| 四 | Aydana Dzhamalkhanova | **C Verification** | How can we check that a proposed input really exposes the bug before a learner sees it? |
+| 五 | Ardak Shakmanova<br>[@ardyxxie](https://github.com/ardyxxie) | **Frontend & End-to-End Testing** | When does a short guiding question help more than a test input alone? |
